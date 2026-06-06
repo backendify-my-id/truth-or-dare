@@ -76,12 +76,13 @@ func Login(c *fiber.Ctx) error {
 		return utils.Error(c, fiber.StatusBadRequest, "Email and password are required")
 	}
 
-	user, otp, err := services.LoginUser(req.Email, req.Password)
+	user, _, err := services.LoginUser(req.Email, req.Password)
 	if err != nil {
 		return utils.Error(c, fiber.StatusUnauthorized, err.Error())
 	}
 
-	log.Printf("For user %s, generated login OTP is: %s", user.Email, otp)
+	// Security: Do NOT log OTP values in production — only log that it was sent
+	log.Printf("Login OTP sent to user %s", user.Email)
 
 	return utils.Success(c, "Verification OTP code sent to your email", fiber.Map{
 		"email": user.Email,
@@ -107,12 +108,17 @@ func VerifyOTP(c *fiber.Ctx) error {
 	return utils.Success(c, "OTP verified successfully. Login success.", fiber.Map{
 		"token": token,
 		"user": fiber.Map{
-			"id":      user.ID,
-			"email":   user.Email,
-			"name":    user.Name,
-			"role":    user.Role,
-			"picture": user.Picture,
-			"bio":     user.Bio,
+			"id":               user.ID,
+			"email":            user.Email,
+			"name":             user.Name,
+			"role":             user.Role,
+			"picture":          user.Picture,
+			"bio":              user.Bio,
+			"active_frame":     user.ActiveFrame,
+			"preset_avatar":    user.PresetAvatar,
+			"is_private":       user.IsPrivate,
+			"sso_sub":          user.SSOSub,
+			"default_sound_on": user.DefaultSoundOn,
 		},
 	})
 }
@@ -251,12 +257,17 @@ func GetMe(c *fiber.Ctx) error {
 	// Return fresh user data from database
 	return utils.Success(c, "User profile retrieved successfully", fiber.Map{
 		"user": fiber.Map{
-			"id":      user.ID,
-			"email":   user.Email,
-			"name":    user.Name,
-			"role":    user.Role,
-			"picture": user.Picture,
-			"bio":     user.Bio,
+			"id":               user.ID,
+			"email":            user.Email,
+			"name":             user.Name,
+			"role":             user.Role,
+			"picture":          user.Picture,
+			"bio":              user.Bio,
+			"active_frame":     user.ActiveFrame,
+			"preset_avatar":    user.PresetAvatar,
+			"is_private":       user.IsPrivate,
+			"sso_sub":          user.SSOSub,
+			"default_sound_on": user.DefaultSoundOn,
 		},
 	})
 }

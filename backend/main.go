@@ -24,11 +24,13 @@ func main() {
 	// 2. Initialize Database
 	config.ConnectDB()
 
-	// Check for CLI seed argument
+	// Run seeder automatically when the server is started
+	config.SeedQuestions()
+
+	// Check for CLI seed argument (exit early if only seeding was requested)
 	for _, arg := range os.Args {
 		if arg == "--seed" {
-			config.SeedQuestions()
-			log.Println("Seeding complete. Exiting...")
+			log.Println("Database seeded. Exiting as requested by --seed flag...")
 			os.Exit(0)
 		}
 	}

@@ -109,6 +109,7 @@ export const AuthProvider = ({ children }) => {
         register,
         handleSSOLogin,
         logout,
+        setUser,
       }}
     >
       {children}

@@ -65,4 +65,9 @@ func SetupRoutes(app *fiber.App) {
 	// Protected routes
 	protected := app.Group("/api/protected", middlewares.AuthRequired())
 	protected.Get("/me", controllers.GetMe)
+	protected.Put("/profile", controllers.UpdateProfile)
+	protected.Get("/profile/statistics", controllers.GetProfileStatistics)
+	protected.Get("/profile/:id/statistics", controllers.GetTargetProfileStatistics)
+	protected.Post("/profile/achievements/unlock", controllers.UnlockAchievement)
+	protected.Post("/profile/change-password", controllers.ChangePassword)
 }

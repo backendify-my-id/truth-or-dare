@@ -43,6 +43,56 @@
   animation: shake 0.2s ease-in-out 2;
 }
 
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; filter: drop-shadow(0 0 6px #a855f7); }
+}
+
+@keyframes flashOdd {
+  0%, 100% { fill: #ffffff; opacity: 0.5; }
+  50% { fill: #facc15; opacity: 1; filter: drop-shadow(0 0 2px #facc15); }
+}
+
+@keyframes flashEven {
+  0%, 100% { fill: #facc15; opacity: 1; filter: drop-shadow(0 0 2px #facc15); }
+  50% { fill: #ffffff; opacity: 0.5; }
+}
+
+.animate-flash-odd {
+  animation: flashOdd 0.6s infinite;
+}
+
+.animate-flash-even {
+  animation: flashEven 0.6s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s infinite ease-in-out;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(0.5) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(-8vh) scale(1.4) rotate(10deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-55vh) scale(1.1) rotate(-8deg);
+  }
+  100% {
+    transform: translateY(-90vh) scale(0.6) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+.animate-float-up {
+  animation: floatUp 3s cubic-bezier(0.08, 0.6, 0.2, 1) forwards;
+}
+
 #root {
   min-height: 100vh;
 }

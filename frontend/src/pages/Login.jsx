@@ -1,13 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { generateRandomString, generateCodeChallenge } from '../utils/pkceHelper';
 
 export default function Login() {
-  const { login, verifyOtp, error: authError } = useAuth();
-  const [email, setEmail] = useState('');
+  const { login, verifyOtp, logout, error: authError } = useAuth();
+  const [email, setEmail] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('email') || '';
+  });
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
-  const [step, setStep] = useState('login'); // 'login' | 'otp'
+  const [step, setStep] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('step') === 'otp' ? 'otp' : 'login';
+  });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('step') === 'otp') {
+      logout();
+    }
+  }, [logout]);
   const [isLoading, setIsLoading] = useState(false);
   const [localError, setLocalError] = useState(null);
 

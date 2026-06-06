@@ -1,10 +1,48 @@
+# Dependency directories
 node_modules/
-.env
-.DS_Store
+
+# Build outputs
 dist/
 build/
+bin/
+backend/backend.exe
+tmp_build
+
+# Go binaries and archives
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+main
+backend/backend
+
+# Local environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# Log files
 *.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs and editors
 .vscode/
 .idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Project-specific ignored documents
 sso_integration_guide.md
 Tech Stack.txt

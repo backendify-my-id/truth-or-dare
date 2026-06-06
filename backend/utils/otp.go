@@ -2,7 +2,6 @@ package utils
 
 import (
 	"crypto/rand"
-	"io"
 	"math/big"
 )
 
@@ -23,15 +22,18 @@ func GenerateOTP(length int) (string, error) {
 	return string(otp), nil
 }
 
-// GenerateRandomString generates a random string of specified length (for CSRF state, code verifier, etc)
+// GenerateRandomString generates a cryptographically secure random string of
+// specified length. Uses crypto/rand with uniform distribution (no modulo bias).
+// Suitable for CSRF state parameters, PKCE code verifiers, and similar tokens.
 func GenerateRandomString(length int) (string, error) {
 	const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
-	bytes := make([]byte, length)
-	if _, err := io.ReadFull(rand.Reader, bytes); err != nil {
-		return "", err
+	result := make([]byte, length)
+	for i := range result {
+		num, err := rand.Int(rand.Reader, big.NewInt(int64(len(letters))))
+		if err != nil {
+			return "", err
+		}
+		result[i] = letters[num.Int64()]
 	}
-	for i, b := range bytes {
-		bytes[i] = letters[b%byte(len(letters))]
-	}
-	return string(bytes), nil
+	return string(result), nil
 }

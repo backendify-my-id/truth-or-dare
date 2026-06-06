@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
-  const { register, error: authError } = useAuth();
+  const { register, logout, error: authError } = useAuth();
+
+  useEffect(() => {
+    logout();
+  }, [logout]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,16 +32,17 @@ export default function Register() {
     setIsLoading(true);
 
     try {
+      const registeredEmail = email;
       await register(name, email, password);
-      setSuccessMsg('Registration successful! We have sent a verification code to your email. You can now login.');
+      setSuccessMsg('Registration successful! We have sent a verification code to your email. Redirecting to OTP verification...');
       // Clear fields
       setName('');
       setEmail('');
       setPassword('');
-      // Redirect to login after 3 seconds
+      // Redirect to login with query parameters
       setTimeout(() => {
-        window.location.pathname = '/login';
-      }, 4000);
+        window.location.href = `/login?email=${encodeURIComponent(registeredEmail)}&step=otp`;
+      }, 3000);
     } catch (err) {
       console.error('Registration failed:', err);
     } finally {
