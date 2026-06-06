@@ -1,153 +1,150 @@
 # Truth or Dare - Couple Sync
 
-Aplikasi web Truth or Dare real-time untuk pasangan atau grup. Tidak perlu login/register, cukup buat Room, dapatkan Room Code, dan bagikan ke pasangan.
+Aplikasi web Truth or Dare real-time untuk pasangan atau grup. Mendukung sinkronisasi multi-device, fitur custom avatar & bingkai profil (profile frame), sistem lencana pencapaian (achievements), integrasi OIDC Single Sign-On (SSO) melalui Backendify SSO, serta verifikasi kode OTP berbasis email.
 
 ## Tech Stack
 
-- **Backend**: Node.js, Express.js
-- **Real-time**: Socket.io
-- **Database**: MySQL dengan Sequelize ORM
-- **Frontend**: React.js (Vite) + Tailwind CSS
+### Backend
+- **Language**: Go (Golang) 1.25+
+- **Framework**: Fiber v2
+- **Database**: PostgreSQL 15+
+- **ORM**: GORM (dengan fitur AutoMigrate & Auto Create Database)
+- **Caching & State**: Redis
+- **Real-time**: WebSocket (via `gofiber/contrib/websocket`)
+- **Authentication**: JWT + Bcrypt + Email OTP (SMTP)
+- **SSO Integration**: OIDC Single Sign-On (Backendify SSO dengan PKCE)
+
+### Frontend
+- **Framework**: React.js (Vite)
+- **Styling**: Vanilla CSS & Tailwind CSS (Responsif untuk HP, Tablet, dan Desktop)
 - **State Management**: React Context
+- **HTTP Client**: Axios
 
-## Fitur
+---
 
-- ✅ Room-based synchronization tanpa login
-- ✅ Real-time question sharing antar device
-- ✅ Support untuk Truth, Dare, atau Random spin
-- ✅ Multi-user support dalam satu room
-- ✅ Responsive UI dengan Tailwind CSS
+## Fitur Utama
 
-## Instalasi
+- 🔄 **Real-Time Room Synchronization**: Bermain secara sinkron di beberapa perangkat sekaligus menggunakan WebSocket.
+- 🔑 **Backendify SSO & Hybrid Auth**: Mendaftar dan masuk menggunakan kombinasi Email & Password (diverifikasi lewat kode OTP yang dikirim ke email) atau menghubungkan akun dengan Backendify SSO.
+- 🎨 **Avatar & Bingkai Profil (Profile Frames)**: Kustomisasi avatar dan frame profil (Bronze, Silver, Gold, Fire) yang tersimpan secara persisten di database (tidak hilang saat refresh).
+- 🏆 **Lencana Pencapaian (Achievements)**: Sistem reward berupa lencana pencapaian baru yang bisa di-unlock seiring berjalannya permainan.
+- 🔊 **Preferensi Suara Default**: Pengaturan untuk menyalakan/mematikan efek suara secara otomatis setiap kali masuk ke room baru.
+- 🔒 **Kontrol Privasi Profil**: Opsi untuk membuat profil bersifat publik (bisa diintip/di-peek pemain lain di lobi) atau privat.
 
-### Prerequisites
+---
 
-- Node.js (v16 atau lebih baru)
-- MySQL (v8.0 atau lebih baru)
-- npm atau yarn
+## Instalasi & Setup
 
 ### Setup Backend
 
-1. Install dependencies:
-```bash
-npm install
-```
+1. Buka folder `backend`:
+   ```bash
+   cd backend
+   ```
 
-2. Buat file `.env` di root directory (copy dari `.env.example`):
-```env
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=truth_or_dare
-DB_USER=root
-DB_PASSWORD=your_password
+2. Buat file `.env` di folder `backend/` dan sesuaikan nilainya:
+   ```env
+   DB_TYPE=postgres
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_USER=postgres
+   DB_PASSWORD=your_password
+   DB_NAME=truth_or_dare
+   DB_SCHEMA=public
 
-PORT=3000
-NODE_ENV=development
-CLIENT_URL=http://localhost:5173
-```
+   REDIS_HOST=localhost
+   REDIS_PORT=6379
+   REDIS_PASSWORD=
+   REDIS_DB=0
+   REDIS_TTL=3600
 
-3. Buat database MySQL:
-```sql
-CREATE DATABASE truth_or_dare;
-```
+   APP_PORT=8000
+   APP_NAME="Truth or Dare Backend"
+   APP_URL=http://localhost:8000
+   APP_SECRET=your_very_long_secret_key_here
 
-4. Run seeder untuk mengisi data questions:
-```bash
-npm run seed
-```
+   TRUST_PROXY=true
+   CORS_ORIGIN=http://localhost:5175
 
-5. Start backend server:
-```bash
-npm run server
-```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=your_email@gmail.com
+   SMTP_PASS=your_smtp_app_password
 
-Backend akan berjalan di `http://localhost:3000`
+   SSO_CLIENT_ID=your_backendify_sso_client_id
+   SSO_CLIENT_SECRET=your_backendify_sso_client_secret
+   SSO_REDIRECT_URI=http://localhost:8000/auth/callback
+   SSO_AUTH_SERVER=http://localhost:8800
+   ```
+
+3. Jalankan server backend (database & seeding database akan berjalan secara otomatis saat inisialisasi):
+   ```bash
+   go run main.go
+   ```
+   Backend akan aktif di `http://localhost:8000`.
+
+---
 
 ### Setup Frontend
 
-1. Masuk ke folder client:
-```bash
-cd client
-npm install
-```
+1. Buka folder `frontend`:
+   ```bash
+   cd frontend
+   ```
 
-2. Start development server:
-```bash
-npm run dev
-```
+2. Buat file `.env` di folder `frontend/` dan sesuaikan nilainya:
+   ```env
+   VITE_API_URL=http://localhost:8000
+   VITE_WS_URL=ws://localhost:8000/ws
 
-Frontend akan berjalan di `http://localhost:5173`
+   VITE_SSO_CLIENT_ID=your_backendify_sso_client_id
+   VITE_SSO_REDIRECT_URI=http://localhost:8000/auth/callback
+   VITE_SSO_AUTH_SERVER=http://localhost:8800
+   ```
 
-### Run Both (Development)
+3. Install dependensi frontend:
+   ```bash
+   npm install
+   ```
 
-Dari root directory, jalankan:
-```bash
-npm run dev
-```
+4. Jalankan development server:
+   ```bash
+   npm run dev
+   ```
+   Frontend akan aktif di `http://localhost:5175`.
 
-Ini akan menjalankan backend dan frontend secara bersamaan.
+---
 
-## Cara Menggunakan
-
-1. Buka aplikasi di browser (`http://localhost:5173`)
-2. Masukkan nama Anda
-3. Pilih:
-   - **Create New Room**: Untuk membuat room baru dan dapatkan room code
-   - **Join Room**: Masukkan room code yang diberikan pasangan
-4. Setelah partner bergabung, klik tombol spin untuk mendapatkan pertanyaan
-5. Pertanyaan akan muncul secara bersamaan di semua device yang ada di room
-
-## Socket.io Events
-
-### Client → Server
-
-- `join_room`: { roomCode, username }
-- `request_spin`: { roomCode, type? } (type: 'TRUTH', 'DARE', atau null untuk random)
-
-### Server → Client
-
-- `room_joined`: { roomCode, username, users, isHost }
-- `user_joined`: { socketId, username, users }
-- `user_left`: { socketId, username }
-- `spinning`: { roomCode }
-- `receive_question`: { question, requestedBy }
-- `error`: { message }
-
-## Database Schema
-
-### Questions Table
-
-| Column | Type | Description |
-|--------|------|-------------|
-| id | INTEGER | Primary Key, Auto Increment |
-| type | ENUM | 'TRUTH' atau 'DARE' |
-| content | TEXT | Isi pertanyaan atau tantangan |
-| category | STRING | Opsional (e.g., 'Soft', 'Hot', 'Funny') |
-| createdAt | DATE | Timestamp |
-
-## Project Structure
+## Struktur Proyek
 
 ```
 truth-or-dare/
-├── server.js              # Express + Socket.io server
-├── models/
-│   ├── index.js          # Sequelize configuration
-│   └── Question.js       # Question model
-├── seeders/
-│   └── seedQuestions.js  # Database seeder
-├── client/
+├── backend/
+│   ├── config/            # Inisialisasi Database (Postgres & GORM) & Redis
+│   ├── controllers/       # Logika controller (Auth, Profile, Game WS)
+│   ├── middlewares/       # Middleware JWT Authentication
+│   ├── models/            # Definisi skema tabel GORM (User, dsb)
+│   ├── routes/            # Mapping HTTP & WebSocket routes
+│   ├── services/          # Logika bisnis (OIDC SSO, Auth Service)
+│   ├── utils/             # Helper standar (Mailer, Randomizer, Validator)
+│   ├── .env
+│   ├── go.mod
+│   └── main.go
+├── frontend/
 │   ├── src/
-│   │   ├── pages/
-│   │   │   ├── LandingPage.jsx
-│   │   │   └── GameRoom.jsx
-│   │   ├── context/
-│   │   │   └── GameContext.jsx
+│   │   ├── components/    # UI reusable, Overlay Pemenang, Modal Profil, Roda Putar
+│   │   ├── context/       # React Context (AuthContext, GameContext, ThemeContext)
+│   │   ├── layouts/       # Layout Halaman Login/Register (Glassmorphism)
+│   │   ├── pages/         # Login, Register, SsoCallback, GameRoom, Landing
+│   │   ├── services/      # Konfigurasi HTTP Client Axios
+│   │   ├── utils/         # Helper audio & OIDC PKCE
 │   │   ├── App.jsx
+│   │   ├── index.css
 │   │   └── main.jsx
+│   ├── .env
 │   └── package.json
-└── package.json
+└── README.md
 ```
 
-## License
-
-ISC
+## Lisensi
+Aplikasi ini dilisensikan di bawah lisensi ISC.
